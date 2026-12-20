@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AICTE Integrated Complaint Monitoring Dashboard (SIH26264)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">AICTE</div>
+      <div>
+        <h1>Integrated Complaint Monitoring Dashboard</h1>
+        <p>Centralized Case Tracking Across AICTE Bureaus & Cells (SIH26264 Prototype)</p>
+      </div>
+    </div>
+    <button id="btn-reset-db" class="btn-outline">Reset Demo Data</button>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="navbar">
+    <button class="nav-btn active" data-tab="dashboard">1. AICTE Command Dashboard</button>
+    <button class="nav-btn" data-tab="bureau">2. Bureau Officer Workspace</button>
+    <button class="nav-btn" data-tab="file">3. File a Complaint</button>
+    <button class="nav-btn" data-tab="track">4. Track Case & Timeline</button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== TAB 1: AICTE INTEGRATED DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-section active">
+      <!-- KPI Cards -->
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <span>Total Complaints</span>
+          <h2 id="kpi-total">0</h2>
+        </div>
+        <div class="stat-card orange">
+          <span>Pending / In Inquiry</span>
+          <h2 id="kpi-pending">0</h2>
+        </div>
+        <div class="stat-card green">
+          <span>Resolved Cases</span>
+          <h2 id="kpi-resolved">0</h2>
+        </div>
+        <div class="stat-card red">
+          <span>SLA Breached (Overdue)</span>
+          <h2 id="kpi-overdue">0</h2>
+        </div>
+      </div>
+
+      <!-- Analytics + High-Risk Colleges -->
+      <div class="two-col">
+        <div class="card">
+          <h3>Bureau-Wise Workload Monitor</h3>
+          <p class="subtitle">Active vs resolved cases across AICTE Bureaus and Cells.</p>
+          <div id="bureau-chart-list" class="chart-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Repeat-Offender Institution Alerts</h3>
+          <p class="subtitle">Colleges with 2 or more complaints flagged for AICTE inspection.</p>
+          <div id="repeat-offender-list"></div>
+        </div>
+      </div>
+
+      <!-- Master Complaint Register -->
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Master Institution Complaint Register</h3>
+            <p class="subtitle">Unified view of all cases across every bureau with real-time SLA status.</p>
+          </div>
+          <div class="filter-bar">
+            <input type="text" id="master-search" placeholder="Search Ticket ID or College..." />
+            <select id="filter-bureau">
+              <option value="ALL">All Bureaus</option>
+              <option value="Student Grievance Cell">Student Grievance Cell</option>
+              <option value="Approval Bureau">Approval Bureau</option>
+              <option value="Vigilance Cell">Vigilance Cell</option>
+              <option value="Regulation & Regional Office">Regulation & Regional Office</option>
+            </select>
+            <select id="filter-status">
+              <option value="ALL">All Status</option>
+              <option value="New">New</option>
+              <option value="Under Inquiry">Under Inquiry</option>
+              <option value="Action Taken">Action Taken</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <button id="btn-export-csv" class="btn-secondary">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Institution</th>
+                <th>Category</th>
+                <th>Assigned Bureau</th>
+                <th>Pending Days / SLA</th>
+                <th>Status</th>
+                <th>View</th>
+              </tr>
+            </thead>
+            <tbody id="master-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BUREAU OFFICER WORKSPACE ==================== -->
+    <section id="tab-bureau" class="tab-section">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h3>Bureau / Cell Officer Action Desk</h3>
+            <p class="subtitle">Select your Bureau to update case status, add inquiry remarks, or transfer cases.</p>
+          </div>
+          <label class="inline-label">
+            <span>Select Bureau Desk:</span>
+            <select id="workspace-bureau-select">
+              <option value="Student Grievance Cell">Student Grievance Cell (SLA: 10 Days)</option>
+              <option value="Approval Bureau">Approval Bureau (SLA: 15 Days)</option>
+              <option value="Vigilance Cell">Vigilance Cell (SLA: 15 Days)</option>
+              <option value="Regulation & Regional Office">Regulation & Regional Office (SLA: 12 Days)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="bureau-cases-container" class="cases-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: FILE A COMPLAINT ==================== -->
+    <section id="tab-file" class="tab-section">
+      <div class="card center-card">
+        <h3>Register Institution-Related Complaint</h3>
+        <p class="subtitle">Our auto-routing engine automatically assigns your case to the right AICTE Bureau.</p>
+
+        <form id="complaint-form" class="form-stack">
+          <label>Select AICTE-Approved Institution
+            <select id="inp-college" required>
+              <option value="Apex Technical Campus, Jaipur">Apex Technical Campus, Jaipur (AICTE-RJ-101)</option>
+              <option value="Metro Institute of Engineering, Delhi">Metro Institute of Engineering, Delhi (AICTE-DL-204)</option>
+              <option value="Deccan College of Management, Pune">Deccan College of Management, Pune (AICTE-MH-309)</option>
+              <option value="Sunrise Polytechnic Institute, Lucknow">Sunrise Polytechnic Institute, Lucknow (AICTE-UP-412)</option>
+            </select>
+          </label>
+
+          <div class="form-row">
+            <label>Complainant Role
+              <select id="inp-role" required>
+                <option value="Student">Student</option>
+                <option value="Parent">Parent</option>
+                <option value="Faculty">Faculty Member</option>
+                <option value="Anonymous Whistleblower">Anonymous Whistleblower</option>
+              </select>
+            </label>
+
+            <label>Complainant Name (or Anonymous)
+              <input type="text" id="inp-name" placeholder="e.g. Rahul Verma" required />
+            </label>
+          </div>
+
+          <label>Complaint Category
+            <select id="inp-category" required>
+              <option value="Fee Refund / Extra Charges">Fee Refund / Extra Charges</option>
+              <option value="Original Documents Withheld">Original Documents Withheld</option>
+              <option value="Fake Affiliation / Seat Violation">Fake Affiliation / Seat Violation</option>
+              <option value="Corruption / Document Fraud">Corruption / Document Fraud</option>
+              <option value="Faculty / Infrastructure Deficit">Faculty / Infrastructure Deficit</option>
+              <option value="Ragging / Campus Safety">Ragging / Campus Safety</option>
+            </select>
+          </label>
+
+          <!-- Auto-Routing Preview -->
+          <div class="auto-route-box">
+            <span>Auto-Assigned Bureau:</span>
+            <strong id="route-preview-bureau">Student Grievance Cell</strong>
+            <span id="route-preview-priority" class="badge badge-high">Priority: High</span>
+          </div>
+
+          <label>Complaint Description
+            <textarea id="inp-desc" rows="4" placeholder="Describe the issue clearly with dates or evidence details..." required></textarea>
+          </label>
+
+          <button type="submit" class="btn-primary">Submit Complaint & Generate Ticket ID</button>
+        </form>
+
+        <div id="file-msg-box" class="msg-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRACK CASE & TIMELINE ==================== -->
+    <section id="tab-track" class="tab-section">
+      <div class="card center-card">
+        <h3>Public Case Status & Escalation Tracker</h3>
+        <p class="subtitle">Enter your AICTE Ticket ID to view live progress, assigned bureau, and full action history.</p>
+
+        <form id="track-form" class="inline-form">
+          <input type="text" id="track-ticket-input" placeholder="e.g. AICTE-2026-1001" required />
+          <button type="submit" class="btn-primary">Track Case</button>
+        </form>
+
+        <div class="quick-hints">
+          <span>Quick Test Tickets:</span>
+          <button type="button" class="chip" onclick="quickTrack('AICTE-2026-1001')">AICTE-2026-1001 (SLA Breached)</button>
+          <button type="button" class="chip" onclick="quickTrack('AICTE-2026-1002')">AICTE-2026-1002 (Under Inquiry)</button>
+          <button type="button" class="chip" onclick="quickTrack('AICTE-2026-1004')">AICTE-2026-1004 (Resolved)</button>
+        </div>
+
+        <div id="track-result-area" class="hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
